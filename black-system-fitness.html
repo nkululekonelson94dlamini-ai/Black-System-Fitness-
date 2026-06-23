@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BLACK SYSTEM FITNESS</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+  :root {
+    --void: #050508;
+    --dark: #0a0a12;
+    --panel: #0d0d1a;
+    --border: #1a1a2e;
+    --blue: #00d4ff;
+    --blue-dim: #0099bb;
+    --purple: #7c3aed;
+    --purple-dim: #4c1d95;
+    --gold: #f59e0b;
+    --red: #ef4444;
+    --green: #10b981;
+    --text: #c8d6f0;
+    --text-dim: #6b7a99;
+    --glow-blue: 0 0 20px rgba(0,212,255,0.4);
+    --glow-purple: 0 0 20px rgba(124,58,237,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--void);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ═══════════════════════════════════════
+     SYSTEM ALERT OVERLAY (Level-up popup)
+  ═══════════════════════════════════════ */
+  #system-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  #system-overlay.active { display: flex; }
+
+  .system-alert-box {
+    border: 2px solid var(--blue);
+    background: rgba(0,10,30,0.95);
+    padding: 40px 50px;
+    text-align: center;
+    position: relative;
+    animation: alertPulse 0.3s ease;
+    max-width: 360px;
+    width: 90%;
+    box-shadow: var(--glow-blue), inset 0 0 40px rgba(0,212,255,0.05);
+  }
+  .system-alert-box::before,
+  .system-alert-box::after {
+    content: '';
+    position: absolute;
+    width: 20px; height: 20px;
+    border-color: var(--blue);
+    border-style: solid;
+  }
+  .system-alert-box::before { top: -2px; left: -2px; border-width: 3px 0 0 3px; }
+  .system-alert-box::after  { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; }
+
+  @keyframes alertPulse {
+    0% { transform: scale(0.8); opacity: 0; }
+    60% { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .alert-system-tag {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--blue);
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    opacity: 0.7;
+  }
+  .alert-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    color: var(--blue);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .alert-level-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 72px;
+    font-weight: 900;
+    color: white;
+    line-height: 1;
+    text-shadow: var(--glow-blue);
+    margin: 10px 0;
+  }
+  .alert-subtitle {
+    font-size: 15px;
+    color: var(--text-dim);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .alert-rewards {
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.2);
+    padding: 12px 20px;
+    margin-bottom: 24px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--green);
+  }
+  .alert-btn {
+    background: var(--blue);
+    color: var(--void);
+    border: none;
+    padding: 12px 36px;
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .alert-btn:hover { background: white; }
+
+  /* ═══════════════════════════════════════
+     XP FLOAT ANIMATION
+  ═══════════════════════════════════════ */
+  .xp-float {
+    position: fixed;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--gold);
+    text-shadow: 0 0 10px rgba(245,158,11,0.8);
+    pointer-events: none;
+    z-index: 999;
+    animation: xpFloat 1.8s ease forwards;
+  }
+  @keyframes xpFloat {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-80px) scale(1.3); opacity: 0; }
+  }
+
+  /* ═══════════════════════════════════════
+     SCREENS
+  ═══════════════════════════════════════ */
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: block; }
+
+  /* ═══════════════════════════════════════
+     ONBOARDING SCREEN
+  ═══════════════════════════════════════ */
+  #onboarding {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #onboarding.active { display: flex; }
+
+  .onboard-logo {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .logo-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 8px;
+    color: var(--blue);
+    opacity: 0.6;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .logo-main {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(26px, 6vw, 42px);
+    font-weight: 900;
+    color: white;
+    letter-spacing: 4px;
+    line-height: 1.1;
+    text-shadow: var(--glow-blue);
+  }
+  .logo-main span { color: var(--blue); }
+  .logo-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 6px;
+    color: var(--purple);
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .onboard-form {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    width: 100%;
+    max-width: 480px;
+    padding: 32px;
+    position: relative;
+  }
+  .onboard-form::before {
+    content: 'PLAYER REGISTRATION';
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--blue);
+    background: var(--panel);
+    padding: 0 8px;
+  }
+
+  .form-row { margin-bottom: 20px; }
+  .form-row label {
+    display: block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--blue);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    opacity: 0.8;
+  }
+  .form-row input,
+  .form-row select {
+    width: 100%;
+    background: rgba(0,212,255,0.04);
+    border: 1px solid var(--border);
+    border-bottom-color: var(--blue-dim);
+    color: var(--text);
+    padding: 10px 14px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+  .form-row input:focus,
+  .form-row select:focus {
+    border-color: var(--blue);
+    box-shadow: var(--glow-blue);
+  }
+  .form-row select option { background: var(--dark); }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .start-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%);
+    border: none;
+    color: white;
+    padding: 14px;
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.2s;
+    box-shadow: var(--glow-blue);
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(0,212,255,0.5); }
+
+  /* ═══════════════════════════════════════
+     MAIN APP LAYOUT
+  ═══════════════════════════════════════ */
+  #app { min-height: 100vh; padding-bottom: 70px; }
+  #app.active { display: block; }
+
+  /* Header */
+  .app-header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--blue);
+    letter-spacing: 2px;
+  }
+  .header-logo span { color: var(--text-dim); font-weight: 400; }
+  .header-streak {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--gold);
+  }
+
+  /* Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+  }
+  .nav-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    padding: 12px 4px 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .nav-btn .nav-icon { font-size: 18px; }
+  .nav-btn.active, .nav-btn:hover { color: var(--blue); }
+  .nav-btn.active { border-top: 2px solid var(--blue); }
+
+  /* Tab panels */
+  .tab-panel { display: none; padding: 16px; }
+  .tab-panel.active { display: block; }
+
+  /* Section heading */
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .section-head h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+  .section-head::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* ═══════════════════════════════════════
+     STATUS TAB
+  ═══════════════════════════════════════ */
+  .player-banner {
+    background: linear-gradient(135deg, var(--panel) 0%, rgba(124,58,237,0.15) 100%);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--purple);
+    padding: 20px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .player-avatar {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--purple-dim), var(--purple));
+    border: 2px solid var(--purple);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+    box-shadow: var(--glow-purple);
+  }
+  .player-info { flex: 1; min-width: 0; }
+  .player-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .player-class {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--purple);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 2px 0 8px;
+  }
+  .player-level-bar { position: relative; }
+  .level-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .level-label span:first-child { color: var(--blue); }
+
+  .xp-bar-outer {
+    height: 6px;
+    background: var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .xp-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple), var(--blue));
+    transition: width 0.6s ease;
+    position: relative;
+  }
+  .xp-bar-inner::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0;
+    width: 4px; height: 100%;
+    background: white;
+    opacity: 0.8;
+    animation: scanline 1.5s ease infinite;
+  }
+  @keyframes scanline {
+    0%, 100% { opacity: 0.8; }
+    50% { opacity: 0.2; }
+  }
+
+  .player-level-badge {
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .level-num-big {
+    font-family: 'Orbitron', monospace;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--blue);
+    line-height: 1;
+    text-shadow: var(--glow-blue);
+  }
+  .level-word {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Stats grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .stat-card.str::before { background: var(--red); }
+  .stat-card.spd::before { background: var(--blue); }
+  .stat-card.end::before { background: var(--green); }
+  .stat-card.hlt::before { background: var(--purple); }
+  .stat-card.wloss::before { background: var(--gold); }
+  .stat-card.mgain::before { background: #ec4899; }
+
+  .stat-icon { font-size: 20px; margin-bottom: 4px; }
+  .stat-name {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .stat-level-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 6px 0 4px;
+  }
+  .stat-lv {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+  }
+  .stat-xp-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+  }
+  .stat-bar {
+    height: 3px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .stat-bar-fill {
+    height: 100%;
+    transition: width 0.6s ease;
+  }
+  .stat-card.str .stat-bar-fill { background: var(--red); }
+  .stat-card.spd .stat-bar-fill { background: var(--blue); }
+  .stat-card.end .stat-bar-fill { background: var(--green); }
+  .stat-card.hlt .stat-bar-fill { background: var(--purple); }
+  .stat-card.wloss .stat-bar-fill { background: var(--gold); }
+  .stat-card.mgain .stat-bar-fill { background: #ec4899; }
+
+  /* BMI card */
+  .info-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+  .info-card-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+  .bmi-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .bmi-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--blue);
+    text-shadow: var(--glow-blue);
+  }
+  .bmi-cat {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  /* ═══════════════════════════════════════
+     QUEST / WORKOUT TAB
+  ═══════════════════════════════════════ */
+  .quest-header-card {
+    background: linear-gradient(135deg, var(--panel), rgba(0,212,255,0.05));
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--blue);
+    padding: 16px 20px;
+    margin-bottom: 16px;
+  }
+  .quest-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--blue);
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 4px;
+  }
+  .quest-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .quest-rewards {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .reward-chip {
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.3);
+    padding: 4px 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--gold);
+  }
+
+  .exercise-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+
+  .exercise-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border);
+    padding: 14px 16px;
+    transition: border-left-color 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .exercise-card.completed {
+    border-left-color: var(--green);
+    opacity: 0.7;
+  }
+  .exercise-card.completed::after {
+    content: '✓ DONE';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--green);
+  }
+
+  .ex-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .ex-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+    flex: 1;
+    margin-right: 8px;
+  }
+  .ex-difficulty {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    padding: 3px 8px;
+    border: 1px solid;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+  .diff-1 { color: var(--green); border-color: var(--green); }
+  .diff-2 { color: var(--blue); border-color: var(--blue); }
+  .diff-3 { color: var(--gold); border-color: var(--gold); }
+  .diff-4 { color: var(--red); border-color: var(--red); }
+  .diff-5 { color: #ec4899; border-color: #ec4899; }
+
+  .ex-stats {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .ex-stat {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .ex-stat strong { color: var(--text); }
+
+  .ex-footer { display: flex; justify-content: space-between; align-items: center; }
+  .ex-xp {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+  }
+  .ex-complete-btn {
+    background: rgba(0,212,255,0.1);
+    border: 1px solid var(--blue-dim);
+    color: var(--blue);
+    padding: 6px 14px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .ex-complete-btn:hover { background: var(--blue); color: var(--void); }
+  .ex-complete-btn:disabled { opacity: 0.3; cursor: default; }
+
+  .complete-all-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--green) 0%, #059669 100%);
+    border: none;
+    color: white;
+    padding: 14px;
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    margin-bottom: 10px;
+  }
+  .complete-all-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16,185,129,0.4); }
+  .complete-all-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+  .new-quest-btn {
+    width: 100%;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .new-quest-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+  /* ═══════════════════════════════════════
+     ACHIEVEMENTS TAB
+  ═══════════════════════════════════════ */
+  .achievements-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .achievement-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 16px 12px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  .achievement-card.unlocked {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(245,158,11,0.2);
+  }
+  .achievement-card.locked { opacity: 0.4; filter: grayscale(1); }
+  .ach-icon { font-size: 28px; margin-bottom: 8px; }
+  .ach-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 4px;
+  }
+  .ach-desc {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .ach-unlocked-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    margin-top: 6px;
+  }
+
+  /* ═══════════════════════════════════════
+     PROGRESS TAB
+  ═══════════════════════════════════════ */
+  .progress-stat-row {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .prog-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+  .prog-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  .streak-display {
+    background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(245,158,11,0.05));
+    border: 1px solid rgba(245,158,11,0.3);
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .streak-fire { font-size: 40px; margin-bottom: 8px; }
+  .streak-count {
+    font-family: 'Orbitron', monospace;
+    font-size: 56px;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 20px rgba(245,158,11,0.5);
+    line-height: 1;
+  }
+  .streak-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .history-list { display: flex; flex-direction: column; gap: 6px; }
+  .history-item {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+  }
+  .history-date { color: var(--text-dim); }
+  .history-xp { color: var(--gold); }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--panel);
+    border: 1px solid var(--green);
+    padding: 10px 20px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    z-index: 500;
+    animation: toastIn 0.3s ease;
+    white-space: nowrap;
+    box-shadow: 0 0 15px rgba(16,185,129,0.3);
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--void); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+
+  /* Responsive tweaks */
+  @media (max-width: 360px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .achievements-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SYSTEM ALERT OVERLAY -->
+<div id="system-overlay">
+  <div class="system-alert-box">
+    <div class="alert-system-tag">◈ BLACK SYSTEM ALERT ◈</div>
+    <div class="alert-title">LEVEL UP</div>
+    <div class="alert-level-num" id="alert-level-num">2</div>
+    <div class="alert-subtitle">Rank Achieved</div>
+    <div class="alert-rewards" id="alert-rewards">
+      +5 STR  +5 SPD  +5 END  +5 HLT
+    </div>
+    <button class="alert-btn" onclick="closeSystemAlert()">CONFIRM</button>
+  </div>
+</div>
+
+<!-- ONBOARDING SCREEN -->
+<div id="onboarding" class="screen active">
+  <div class="onboard-logo">
+    <div class="logo-tag">◈ SYSTEM INITIALIZED ◈</div>
+    <div class="logo-main">BLACK<span> SYS</span><br>FITNESS</div>
+    <div class="logo-sub">SOLO LEVELING PROTOCOL</div>
+  </div>
+
+  <div class="onboard-form">
+    <div class="form-row">
+      <label>Hunter Name</label>
+      <input type="text" id="inp-name" placeholder="Enter your name" maxlength="20">
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label>Age</label>
+        <input type="number" id="inp-age" placeholder="Years" min="10" max="99">
+      </div>
+      <div class="form-row">
+        <label>Gender</label>
+        <select id="inp-gender">
+          <option value="">Select</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label>Height (cm)</label>
+        <input type="number" id="inp-height" placeholder="e.g. 175" min="100" max="250">
+      </div>
+      <div class="form-row">
+        <label>Weight (kg)</label>
+        <input type="number" id="inp-weight" placeholder="e.g. 70" min="30" max="300">
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Mission Objective</label>
+      <select id="inp-goal">
+        <option value="">Select your goal</option>
+        <option value="lose_weight">Lose Weight</option>
+        <option value="gain_muscle">Gain Muscle</option>
+        <option value="recomp">Lose Fat & Gain Muscle</option>
+        <option value="maintain">Maintain Body</option>
+      </select>
+    </div>
+    <button class="start-btn" onclick="initializePlayer()">◈ AWAKEN ◈</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="screen">
+  <header class="app-header">
+    <div class="header-logo">BLACK<span> SYS</span></div>
+    <div class="header-streak">🔥 <span id="header-streak">0</span> DAY STREAK</div>
+  </header>
+
+  <!-- STATUS TAB -->
+  <div id="tab-status" class="tab-panel active">
+    <div class="player-banner">
+      <div class="player-avatar" id="player-avatar">⚔️</div>
+      <div class="player-info">
+        <div class="player-name" id="player-name">HUNTER</div>
+        <div class="player-class" id="player-class">E-RANK HUNTER</div>
+        <div class="player-level-bar">
+          <div class="level-label">
+            <span id="xp-label">XP: 0/500</span>
+            <span id="xp-pct">0%</span>
+          </div>
+          <div class="xp-bar-outer">
+            <div class="xp-bar-inner" id="xp-bar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="player-level-badge">
+        <div class="level-num-big" id="level-display">1</div>
+        <div class="level-word">LEVEL</div>
+      </div>
+    </div>
+
+    <div class="section-head"><h2>COMBAT STATS</h2></div>
+    <div class="stats-grid">
+      <div class="stat-card str">
+        <div class="stat-icon">⚔️</div>
+        <div class="stat-name">Strength</div>
+        <div class="stat-level-row">
+          <div class="stat-lv" id="str-lv">1</div>
+          <div class="stat-xp-label" id="str-xp">0/200 XP</div>
+        </div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="str-bar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card spd">
+        <div class="stat-icon">⚡</div>
+        <div class="stat-name">Speed</div>
+        <div class="stat-level-row">
+          <div class="stat-lv" id="spd-lv">1</div>
+          <div class="stat-xp-label" id="spd-xp">0/200 XP</div>
+        </div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="spd-bar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card end">
+        <div class="stat-icon">🛡️</div>
+        <div class="stat-name">Endurance</div>
+        <div class="stat-level-row">
+          <div class="stat-lv" id="end-lv">1</div>
+          <div class="stat-xp-label" id="end-xp">0/200 XP</div>
+        </div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="end-bar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card hlt">
+        <div class="stat-icon">💜</div>
+        <div class="stat-name">Health</div>
+        <div class="stat-level-row">
+          <div class="stat-lv" id="hlt-lv">1</div>
+          <div class="stat-xp-label" id="hlt-xp">0/200 XP</div>
+        </div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="hlt-bar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card wloss">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-name">Weight Loss</div>
+        <div class="stat-level-row">
+          <div class="stat-lv" id="wloss-lv">0</div>
+          <div class="stat-xp-label" id="wloss-xp">0/200 XP</div>
+        </div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="wloss-bar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card mgain">
+        <div class="stat-icon">💪</div>
+        <div class="stat-name">Muscle Gain</div>
+        <div class="stat-level-row">
+          <div class="stat-lv" id="mgain-lv">0</div>
+          <div class="stat-xp-label" id="mgain-xp">0/200 XP</div>
+        </div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="mgain-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="section-head"><h2>BODY ANALYSIS</h2></div>
+    <div class="info-card">
+      <div class="info-card-title">BMI CALCULATION</div>
+      <div class="bmi-row">
+        <div class="bmi-val" id="bmi-val">--</div>
+        <div class="bmi-cat" id="bmi-cat">–</div>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-title">MISSION OBJECTIVE</div>
+      <div style="font-size:15px;font-weight:600;" id="goal-display">–</div>
+    </div>
+  </div>
+
+  <!-- QUEST TAB -->
+  <div id="tab-quest" class="tab-panel">
+    <div class="quest-header-card">
+      <div class="quest-tag">◈ DAILY QUEST</div>
+      <div class="quest-title" id="quest-title">LOADING MISSION...</div>
+      <div class="quest-rewards" id="quest-rewards-display"></div>
+    </div>
+
+    <div class="exercise-list" id="exercise-list"></div>
+
+    <button class="complete-all-btn" id="complete-all-btn" onclick="completeAllExercises()">
+      ◈ COMPLETE MISSION ◈
+    </button>
+    <button class="new-quest-btn" onclick="generateNewQuest()">↺ GENERATE NEW QUEST</button>
+  </div>
+
+  <!-- ACHIEVEMENTS TAB -->
+  <div id="tab-achievements" class="tab-panel">
+    <div class="section-head"><h2>ACHIEVEMENTS</h2></div>
+    <div class="achievements-grid" id="achievements-grid"></div>
+  </div>
+
+  <!-- PROGRESS TAB -->
+  <div id="tab-progress" class="tab-panel">
+    <div class="streak-display">
+      <div class="streak-fire">🔥</div>
+      <div class="streak-count" id="streak-count">0</div>
+      <div class="streak-label">DAY STREAK</div>
+    </div>
+
+    <div class="section-head"><h2>STATISTICS</h2></div>
+    <div class="progress-stat-row">
+      <div class="prog-label">Total Workouts</div>
+      <div class="prog-val" id="stat-workouts">0</div>
+    </div>
+    <div class="progress-stat-row">
+      <div class="prog-label">Total XP Earned</div>
+      <div class="prog-val" id="stat-total-xp">0</div>
+    </div>
+    <div class="progress-stat-row">
+      <div class="prog-label">Current Level</div>
+      <div class="prog-val" id="stat-level">1</div>
+    </div>
+    <div class="progress-stat-row">
+      <div class="prog-label">Exercises Done</div>
+      <div class="prog-val" id="stat-exercises">0</div>
+    </div>
+
+    <div class="section-head"><h2>ACTIVITY LOG</h2></div>
+    <div class="history-list" id="history-list"></div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('status', this)">
+      <span class="nav-icon">👤</span>STATUS
+    </button>
+    <button class="nav-btn" onclick="switchTab('quest', this)">
+      <span class="nav-icon">⚔️</span>QUEST
+    </button>
+    <button class="nav-btn" onclick="switchTab('achievements', this)">
+      <span class="nav-icon">🏆</span>RANKS
+    </button>
+    <button class="nav-btn" onclick="switchTab('progress', this)">
+      <span class="nav-icon">📊</span>LOG
+    </button>
+  </nav>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  EXERCISE DATABASE
+// ═══════════════════════════════════════════════
+const EXERCISES = {
+  bodyweight: [
+    { name: 'Push-ups', type: 'upper', category: 'bodyweight', statBonus: 'str' },
+    { name: 'Squats', type: 'lower', category: 'bodyweight', statBonus: 'str' },
+    { name: 'Lunges', type: 'lower', category: 'bodyweight', statBonus: 'str' },
+    { name: 'Burpees', type: 'cardio', category: 'bodyweight', statBonus: 'spd' },
+    { name: 'Mountain Climbers', type: 'cardio', category: 'bodyweight', statBonus: 'spd' },
+    { name: 'Plank', type: 'core', category: 'bodyweight', statBonus: 'end' },
+    { name: 'Glute Bridges', type: 'lower', category: 'bodyweight', statBonus: 'str' },
+    { name: 'Jumping Jacks', type: 'cardio', category: 'bodyweight', statBonus: 'spd' },
+    { name: 'Tricep Dips', type: 'upper', category: 'bodyweight', statBonus: 'str' },
+    { name: 'Bicycle Crunches', type: 'core', category: 'bodyweight', statBonus: 'end' },
+  ],
+  dumbbell: [
+    { name: 'DB Bench Press', type: 'upper', category: 'dumbbell', statBonus: 'str' },
+    { name: 'DB Shoulder Press', type: 'upper', category: 'dumbbell', statBonus: 'str' },
+    { name: 'DB Bicep Curl', type: 'upper', category: 'dumbbell', statBonus: 'str' },
+    { name: 'DB Tricep Extension', type: 'upper', category: 'dumbbell', statBonus: 'str' },
+    { name: 'DB Bent-Over Row', type: 'back', category: 'dumbbell', statBonus: 'str' },
+    { name: 'DB Goblet Squat', type: 'lower', category: 'dumbbell', statBonus: 'str' },
+    { name: 'DB Romanian Deadlift', type: 'lower', category: 'dumbbell', statBonus: 'str' },
+    { name: 'DB Lateral Raise', type: 'upper', category: 'dumbbell', statBonus: 'spd' },
+    { name: 'DB Walking Lunge', type: 'lower', category: 'dumbbell', statBonus: 'end' },
+    { name: 'DB Chest Fly', type: 'upper', category: 'dumbbell', statBonus: 'str' },
+  ]
+};
+
+// Progression table per exercise per level
+function getExerciseParams(level) {
+  const lv = Math.min(level, 10);
+  const sets =     [3, 3, 4, 4, 5, 5, 5, 6, 6, 6][lv-1];
+  const reps =     [10,12,12,15,15,15,20,20,20,25][lv-1];
+  const rest =     [90,75,75,60,60,45,45,40,35,30][lv-1];
+  const diff =     [1, 1, 2, 2, 3, 3, 4, 4, 5, 5][lv-1];
+  const xpReward = [10,15,20,25,30,35,40,45,50,60][lv-1];
+  return { sets, reps, rest, diff, xpReward };
+}
+
+const RANKS = ['E-RANK HUNTER','E+-RANK HUNTER','D-RANK HUNTER','D+-RANK HUNTER','C-RANK HUNTER','C+-RANK HUNTER','B-RANK HUNTER','A-RANK HUNTER','S-RANK HUNTER','NATIONAL LEVEL HUNTER'];
+function getRank(level) { return RANKS[Math.min(Math.floor((level-1)/10), RANKS.length-1)]; }
+
+const XP_FOR_LEVEL = (level) => Math.floor(300 * Math.pow(1.4, level - 1));
+const STAT_XP_THRESHOLD = 200;
+
+// ═══════════════════════════════════════════════
+//  GAME STATE
+// ═══════════════════════════════════════════════
+let G = {};
+
+function defaultState(profile) {
+  return {
+    profile,
+    level: 1,
+    xp: 0,
+    stats: {
+      str: { lv: 1, xp: 0 },
+      spd: { lv: 1, xp: 0 },
+      end: { lv: 1, xp: 0 },
+      hlt: { lv: 1, xp: 0 },
+      wloss: { lv: 0, xp: 0 },
+      mgain: { lv: 0, xp: 0 },
+    },
+    streak: 0,
+    lastLogin: null,
+    totalWorkouts: 0,
+    totalXP: 0,
+    totalExercises: 0,
+    history: [],
+    currentQuest: null,
+    completedExercises: [],
+    questDate: null,
+    achievements: {},
+  };
+}
+
+function save() { localStorage.setItem('bsf_state', JSON.stringify(G)); }
+function load() {
+  try {
+    const d = localStorage.getItem('bsf_state');
+    if (d) G = JSON.parse(d);
+  } catch(e) { G = null; }
+}
+
+// ═══════════════════════════════════════════════
+//  ONBOARDING
+// ═══════════════════════════════════════════════
+function initializePlayer() {
+  const name = document.getElementById('inp-name').value.trim();
+  const age = parseInt(document.getElementById('inp-age').value);
+  const gender = document.getElementById('inp-gender').value;
+  const height = parseFloat(document.getElementById('inp-height').value);
+  const weight = parseFloat(document.getElementById('inp-weight').value);
+  const goal = document.getElementById('inp-goal').value;
+
+  if (!name || !age || !gender || !height || !weight || !goal) {
+    showToast('⚠ Fill in all fields, Hunter.', '#ef4444');
+    return;
+  }
+
+  const bmi = weight / ((height/100) ** 2);
+  const profile = { name, age, gender, height, weight, goal, bmi };
+
+  G = defaultState(profile);
+  checkLoginStreak();
+  generateNewQuest();
+  save();
+
+  document.getElementById('onboarding').classList.remove('active');
+  document.getElementById('app').classList.add('active');
+  renderAll();
+  showToast('⚔ System Awakened. Welcome, ' + name + '!');
+}
+
+// ═══════════════════════════════════════════════
+//  LOGIN STREAK
+// ═══════════════════════════════════════════════
+function checkLoginStreak() {
+  const today = new Date().toDateString();
+  if (G.lastLogin === today) return;
+
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (G.lastLogin === yesterday) {
+    G.streak++;
+  } else if (!G.lastLogin) {
+    G.streak = 1;
+  } else {
+    G.streak = 1; // reset
+  }
+  G.lastLogin = today;
+
+  // Daily login XP bonus
+  const bonus = 50 + G.streak * 10;
+  addXP(bonus, false);
+  setTimeout(() => showToast(`🌅 Daily Login! +${bonus} XP Bonus`), 500);
+}
+
+// ═══════════════════════════════════════════════
+//  XP & LEVELING
+// ═══════════════════════════════════════════════
+function addXP(amount, animate = true) {
+  G.xp += amount;
+  G.totalXP += amount;
+  const needed = XP_FOR_LEVEL(G.level);
+  let leveled = false;
+
+  while (G.xp >= XP_FOR_LEVEL(G.level)) {
+    G.xp -= XP_FOR_LEVEL(G.level);
+    G.level++;
+    leveled = true;
+    // Give stat bonuses
+    Object.keys(G.stats).forEach(k => {
+      G.stats[k].lv += 2;
+      G.stats[k].xp = 0;
+    });
+  }
+  if (leveled) {
+    save();
+    showSystemAlert(G.level);
+  }
+  checkAchievements();
+}
+
+function addStatXP(stat, amount) {
+  G.stats[stat].xp += amount;
+  while (G.stats[stat].xp >= STAT_XP_THRESHOLD) {
+    G.stats[stat].xp -= STAT_XP_THRESHOLD;
+    G.stats[stat].lv++;
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  QUEST / WORKOUT GENERATION
+// ═══════════════════════════════════════════════
+const QUEST_NAMES = {
+  lose_weight: ['INFERNO CARDIO ASSAULT', 'FAT BURN PROTOCOL', 'METABOLIC SURGE', 'CALORIE ANNIHILATION', 'ENDURANCE TRIAL'],
+  gain_muscle: ['IRON WILL PROTOCOL', 'HYPERTROPHY SURGE', 'POWER ASCENSION', 'MUSCLE ARCHITECTURE', 'STRENGTH DOMINANCE'],
+  recomp: ['RECOMPOSITION ASSAULT', 'DUAL EDGE PROTOCOL', 'BODY FORGE MISSION', 'BALANCE OF POWER', 'METAMORPHOSIS TRIAL'],
+  maintain: ['MAINTENANCE PROTOCOL', 'BALANCE TRAINING', 'STEADY STATE MISSION', 'FOUNDATION WORK', 'CONSISTENCY TRIAL'],
+};
+
+function getExercisePool() {
+  const goal = G.profile.goal;
+  const all = [...EXERCISES.bodyweight, ...EXERCISES.dumbbell];
+  const lv = G.level;
+
+  if (goal === 'lose_weight') {
+    // More cardio and bodyweight
+    const cardio = all.filter(e => e.type === 'cardio');
+    const bw = EXERCISES.bodyweight.filter(e => e.type !== 'cardio');
+    return [...cardio, ...cardio, ...bw]; // weight towards cardio
+  } else if (goal === 'gain_muscle') {
+    // More dumbbell
+    return [...EXERCISES.dumbbell, ...EXERCISES.dumbbell, ...EXERCISES.bodyweight.filter(e => e.type !== 'cardio')];
+  } else if (goal === 'recomp') {
+    return all;
+  } else {
+    return all;
+  }
+}
+
+function generateNewQuest() {
+  const pool = getExercisePool();
+  const count = Math.min(4 + Math.floor(G.level / 3), 7);
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  const picked = [];
+  const usedNames = new Set();
+  for (let e of shuffled) {
+    if (!usedNames.has(e.name)) {
+      picked.push(e);
+      usedNames.add(e.name);
+    }
+    if (picked.length >= count) break;
+  }
+
+  const params = getExerciseParams(G.level);
+  const goalIdx = Math.floor(Math.random() * 5);
+  const questName = (QUEST_NAMES[G.profile.goal] || QUEST_NAMES.maintain)[goalIdx];
+
+  const exercises = picked.map(e => ({
+    ...e,
+    ...getExerciseParams(G.level),
+    completed: false,
+  }));
+
+  G.currentQuest = { name: questName, exercises, date: new Date().toDateString() };
+  G.completedExercises = [];
+  G.questDate = new Date().toDateString();
+  save();
+  renderQuest();
+}
+
+// ═══════════════════════════════════════════════
+//  COMPLETE EXERCISE
+// ═══════════════════════════════════════════════
+function completeExercise(index, btn) {
+  if (!G.currentQuest) return;
+  const ex = G.currentQuest.exercises[index];
+  if (ex.completed) return;
+
+  ex.completed = true;
+  G.completedExercises.push(index);
+  G.totalExercises++;
+
+  // Award XP
+  const xpGain = ex.xpReward;
+  addXP(xpGain);
+  addStatXP(ex.statBonus, xpGain);
+  addStatXP('end', Math.floor(xpGain * 0.3));
+  if (ex.type === 'cardio') {
+    addStatXP('spd', Math.floor(xpGain * 0.5));
+    addStatXP('wloss', xpGain);
+  } else {
+    addStatXP('str', Math.floor(xpGain * 0.5));
+    addStatXP('mgain', Math.floor(xpGain * 0.4));
+  }
+  addStatXP('hlt', Math.floor(xpGain * 0.2));
+
+  floatXP(xpGain, btn);
+  save();
+  renderAll();
+
+  // mark card
+  const card = document.querySelectorAll('.exercise-card')[index];
+  if (card) card.classList.add('completed');
+  btn.disabled = true;
+  btn.textContent = 'DONE';
+}
+
+function completeAllExercises() {
+  if (!G.currentQuest) return;
+  let totalXP = 0;
+  G.currentQuest.exercises.forEach((ex, i) => {
+    if (!ex.completed) {
+      ex.completed = true;
+      G.totalExercises++;
+      totalXP += ex.xpReward;
+      addXP(ex.xpReward, false);
+      addStatXP(ex.statBonus, ex.xpReward);
+      addStatXP('end', Math.floor(ex.xpReward * 0.3));
+      if (ex.type === 'cardio') {
+        addStatXP('spd', Math.floor(ex.xpReward * 0.5));
+        addStatXP('wloss', ex.xpReward);
+      } else {
+        addStatXP('str', Math.floor(ex.xpReward * 0.5));
+        addStatXP('mgain', Math.floor(ex.xpReward * 0.4));
+      }
+      addStatXP('hlt', Math.floor(ex.xpReward * 0.2));
+    }
+  });
+
+  // Bonus for completing full mission
+  const bonus = 150 + G.level * 10;
+  addXP(bonus);
+  G.totalWorkouts++;
+
+  // Log history
+  G.history.unshift({
+    date: new Date().toLocaleDateString(),
+    quest: G.currentQuest.name,
+    xp: totalXP + bonus,
+  });
+  if (G.history.length > 30) G.history.pop();
+
+  checkAchievements();
+  save();
+  renderAll();
+  showToast(`✅ MISSION COMPLETE! +${totalXP + bonus} XP TOTAL`);
+}
+
+// ═══════════════════════════════════════════════
+//  ACHIEVEMENTS
+// ═══════════════════════════════════════════════
+const ACHIEVEMENTS_DEF = [
+  { id: 'first_blood', icon: '🩸', name: 'First Blood', desc: 'Complete first exercise', check: g => g.totalExercises >= 1 },
+  { id: 'awakened', icon: '⚡', name: 'Awakened', desc: 'Reach Level 5', check: g => g.level >= 5 },
+  { id: 'iron_will', icon: '🔩', name: 'Iron Will', desc: 'Complete 10 workouts', check: g => g.totalWorkouts >= 10 },
+  { id: 'shadow_soldier', icon: '🌑', name: 'Shadow Soldier', desc: 'Reach Level 10', check: g => g.level >= 10 },
+  { id: 'streak_3', icon: '🔥', name: 'On Fire', desc: '3-day streak', check: g => g.streak >= 3 },
+  { id: 'streak_7', icon: '⚔️', name: 'Relentless', desc: '7-day streak', check: g => g.streak >= 7 },
+  { id: 'xp_hunter', icon: '💎', name: 'XP Hunter', desc: 'Earn 5000 total XP', check: g => g.totalXP >= 5000 },
+  { id: 'centurion', icon: '👑', name: 'Centurion', desc: 'Do 100 exercises', check: g => g.totalExercises >= 100 },
+  { id: 's_rank', icon: '🌟', name: 'S-Rank Hunter', desc: 'Reach Level 20', check: g => g.level >= 20 },
+  { id: 'shadow_monarch', icon: '🖤', name: 'Shadow Monarch', desc: 'Reach Level 50', check: g => g.level >= 50 },
+];
+
+function checkAchievements() {
+  ACHIEVEMENTS_DEF.forEach(a => {
+    if (!G.achievements[a.id] && a.check(G)) {
+      G.achievements[a.id] = true;
+      showToast(`🏆 Achievement Unlocked: ${a.name}!`);
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  UI RENDERING
+// ═══════════════════════════════════════════════
+function renderAll() {
+  renderStatus();
+  renderQuest();
+  renderAchievements();
+  renderProgress();
+}
+
+function renderStatus() {
+  const p = G.profile;
+  document.getElementById('player-name').textContent = p.name.toUpperCase();
+  document.getElementById('player-class').textContent = getRank(G.level);
+  document.getElementById('level-display').textContent = G.level;
+
+  const needed = XP_FOR_LEVEL(G.level);
+  const pct = Math.min(100, Math.round((G.xp / needed) * 100));
+  document.getElementById('xp-bar').style.width = pct + '%';
+  document.getElementById('xp-label').textContent = `XP: ${G.xp}/${needed}`;
+  document.getElementById('xp-pct').textContent = pct + '%';
+
+  // Avatar based on level
+  const avatars = ['⚔️','🗡️','🛡️','💪','🔥','⚡','🌑','👁️','🌟','👑'];
+  document.getElementById('player-avatar').textContent = avatars[Math.min(Math.floor(G.level/10), avatars.length-1)];
+
+  // Stats
+  ['str','spd','end','hlt','wloss','mgain'].forEach(s => {
+    const st = G.stats[s];
+    const pct = Math.min(100, Math.round((st.xp / STAT_XP_THRESHOLD) * 100));
+    document.getElementById(`${s}-lv`).textContent = st.lv;
+    document.getElementById(`${s}-xp`).textContent = `${st.xp}/${STAT_XP_THRESHOLD} XP`;
+    document.getElementById(`${s}-bar`).style.width = pct + '%';
+  });
+
+  // BMI
+  const bmi = G.profile.bmi.toFixed(1);
+  document.getElementById('bmi-val').textContent = bmi;
+  let cat = '', catColor = '';
+  if (bmi < 18.5) { cat = 'UNDERWEIGHT'; catColor = '#60a5fa'; }
+  else if (bmi < 25) { cat = 'NORMAL'; catColor = '#10b981'; }
+  else if (bmi < 30) { cat = 'OVERWEIGHT'; catColor = '#f59e0b'; }
+  else { cat = 'OBESE'; catColor = '#ef4444'; }
+  const catEl = document.getElementById('bmi-cat');
+  catEl.textContent = cat;
+  catEl.style.color = catColor;
+
+  const goalLabels = { lose_weight: '🔥 Lose Weight', gain_muscle: '💪 Gain Muscle', recomp: '⚡ Body Recomposition', maintain: '🛡️ Maintain Body' };
+  document.getElementById('goal-display').textContent = goalLabels[G.profile.goal] || '–';
+
+  document.getElementById('header-streak').textContent = G.streak;
+}
+
+function renderQuest() {
+  if (!G.currentQuest) return;
+  const q = G.currentQuest;
+  document.getElementById('quest-title').textContent = q.name;
+
+  let totalXP = q.exercises.reduce((s, e) => s + e.xpReward, 0) + 150 + G.level * 10;
+  const rDiv = document.getElementById('quest-rewards-display');
+  rDiv.innerHTML = `<span class="reward-chip">+${totalXP} XP</span><span class="reward-chip">+STR</span><span class="reward-chip">+END</span>`;
+
+  const diffLabels = ['','BEGINNER','INTERMEDIATE','ADVANCED','ELITE','LEGENDARY'];
+  const list = document.getElementById('exercise-list');
+  list.innerHTML = '';
+
+  q.exercises.forEach((ex, i) => {
+    const d = ex.diff;
+    const card = document.createElement('div');
+    card.className = 'exercise-card' + (ex.completed ? ' completed' : '');
+    card.innerHTML = `
+      <div class="ex-header">
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-difficulty diff-${d}">${diffLabels[d]||'BEGINNER'}</div>
+      </div>
+      <div class="ex-stats">
+        <span class="ex-stat"><strong>${ex.sets}</strong> sets</span>
+        <span class="ex-stat"><strong>${ex.reps}</strong> reps</span>
+        <span class="ex-stat">Rest: <strong>${ex.rest}s</strong></span>
+      </div>
+      <div class="ex-footer">
+        <span class="ex-xp">+${ex.xpReward} XP</span>
+        ${ex.completed ? '' : `<button class="ex-complete-btn" onclick="completeExercise(${i}, this)">◈ DONE</button>`}
+      </div>
+    `;
+    list.appendChild(card);
+  });
+
+  const allDone = q.exercises.every(e => e.completed);
+  const btn = document.getElementById('complete-all-btn');
+  btn.disabled = allDone;
+  btn.textContent = allDone ? '✓ MISSION COMPLETE' : '◈ COMPLETE MISSION ◈';
+}
+
+function renderAchievements() {
+  const grid = document.getElementById('achievements-grid');
+  grid.innerHTML = '';
+  ACHIEVEMENTS_DEF.forEach(a => {
+    const unlocked = !!G.achievements[a.id];
+    const card = document.createElement('div');
+    card.className = `achievement-card ${unlocked ? 'unlocked' : 'locked'}`;
+    card.innerHTML = `
+      <div class="ach-icon">${a.icon}</div>
+      <div class="ach-name">${a.name}</div>
+      <div class="ach-desc">${a.desc}</div>
+      ${unlocked ? '<div class="ach-unlocked-tag">◈ UNLOCKED</div>' : ''}
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderProgress() {
+  document.getElementById('streak-count').textContent = G.streak;
+  document.getElementById('stat-workouts').textContent = G.totalWorkouts;
+  document.getElementById('stat-total-xp').textContent = G.totalXP.toLocaleString();
+  document.getElementById('stat-level').textContent = G.level;
+  document.getElementById('stat-exercises').textContent = G.totalExercises;
+  document.getElementById('header-streak').textContent = G.streak;
+
+  const hist = document.getElementById('history-list');
+  if (G.history.length === 0) {
+    hist.innerHTML = '<div style="font-family:Share Tech Mono,monospace;font-size:10px;color:var(--text-dim);padding:16px;text-align:center;letter-spacing:2px;">NO LOG ENTRIES YET</div>';
+  } else {
+    hist.innerHTML = G.history.slice(0, 15).map(h => `
+      <div class="history-item">
+        <div>
+          <div class="history-date">${h.date}</div>
+          <div style="color:var(--text);font-size:11px;margin-top:2px;">${h.quest}</div>
+        </div>
+        <div class="history-xp">+${h.xp} XP</div>
+      </div>
+    `).join('');
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════════
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function showSystemAlert(level) {
+  const statLines = '+10 STR  +10 SPD  +10 END  +10 HLT';
+  document.getElementById('alert-level-num').textContent = level;
+  document.getElementById('alert-rewards').textContent = statLines;
+  document.getElementById('system-overlay').classList.add('active');
+}
+
+function closeSystemAlert() {
+  document.getElementById('system-overlay').classList.remove('active');
+  renderAll();
+}
+
+function floatXP(amount, anchorEl) {
+  const div = document.createElement('div');
+  div.className = 'xp-float';
+  div.textContent = '+' + amount + ' XP';
+  const rect = anchorEl ? anchorEl.getBoundingClientRect() : { top: 300, left: window.innerWidth / 2 };
+  div.style.left = (rect.left + rect.width / 2 - 30) + 'px';
+  div.style.top = (rect.top + window.scrollY - 10) + 'px';
+  document.body.appendChild(div);
+  setTimeout(() => div.remove(), 1900);
+}
+
+let toastTimer;
+function showToast(msg, color) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  clearTimeout(toastTimer);
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  if (color) t.style.borderColor = color, t.style.color = color, t.style.boxShadow = `0 0 15px ${color}44`;
+  document.body.appendChild(t);
+  toastTimer = setTimeout(() => t.remove(), 3000);
+}
+
+// ═══════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════
+(function boot() {
+  load();
+  if (G && G.profile) {
+    checkLoginStreak();
+    if (!G.currentQuest || G.questDate !== new Date().toDateString()) {
+      generateNewQuest();
+    }
+    document.getElementById('onboarding').classList.remove('active');
+    document.getElementById('app').classList.add('active');
+    renderAll();
+  }
+})();
+</script>
+</body>
+</html>
